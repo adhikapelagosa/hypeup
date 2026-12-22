@@ -137,6 +137,7 @@ async fn tick(
 
     for n in pending {
         let Some(transport) = transport else {
+            tracing::warn!("{} email for {} not sent: SMTP is not configured", n.kind, n.monitor_name);
             finish(db, n.id, "skipped", Some("Email is not configured (SMTP_HOST)")).await?;
             continue;
         };

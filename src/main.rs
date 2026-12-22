@@ -105,6 +105,11 @@ async fn main() -> anyhow::Result<()> {
         .route("/monitors/{id}/toggle", post(handlers::monitor_toggle))
         .route("/monitors/{id}/check", post(handlers::monitor_check_now))
         .route("/static/{name}", get(handlers::static_file))
+        // Browsers ask for /favicon.ico by themselves; answer with the PNG.
+        .route(
+            "/favicon.ico",
+            get(|| handlers::static_file(axum::extract::Path("favicon.png".into()))),
+        )
         .route("/healthz", get(|| async { "ok" }))
         // Sidebar sections that are not built yet: status-pages, sla,
         // maintenance, team, integrations.

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "icons.html" as ic %}
 {% block title %}Sign up{% endblock %}
 {% block body_class %}auth{% endblock %}
 {% block body %}
@@ -16,14 +17,15 @@
         <input type="email" name="email" value="{{ email }}" required>
       </label>
       <label>Password <span class="muted">(at least 8 characters)</span>
-        <input type="password" name="password" minlength="8" required>
+        <span class="password-field"><input type="password" name="password" minlength="8" required><button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password" aria-pressed="false"><span class="pw-show">{% call ic::icon("eye") %}{% endcall %}</span><span class="pw-hide">{% call ic::icon("eye-off") %}{% endcall %}</span></button></span>
       </label>
       <label>Confirm password
-        <input type="password" name="password_confirm" minlength="8" required>
+        <span class="password-field"><input type="password" name="password_confirm" minlength="8" required><button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password" aria-pressed="false"><span class="pw-show">{% call ic::icon("eye") %}{% endcall %}</span><span class="pw-hide">{% call ic::icon("eye-off") %}{% endcall %}</span></button></span>
       </label>
       <button type="submit" class="btn btn-primary btn-block">Sign up</button>
     </form>
     <p class="muted center">Already have an account? <a href="/login">Sign in</a></p>
   </div>
+  <p class="credit">hypeUP developed by <a href="https://dharma.co.id" target="_blank" rel="noopener">Dharma Digital</a></p>
 </main>
 {% endblock %}

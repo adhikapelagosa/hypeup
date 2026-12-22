@@ -70,6 +70,8 @@ pub async fn static_file(Path(name): Path<String>) -> Response {
         "style.css" => ("text/css; charset=utf-8", include_bytes!("../../static/style.css")),
         "logo-dark.svg" => ("image/svg+xml", include_bytes!("../../static/logo-dark.svg")),
         "logo-white.svg" => ("image/svg+xml", include_bytes!("../../static/logo-white.svg")),
+        "favicon.svg" => ("image/svg+xml", include_bytes!("../../static/favicon.svg")),
+        "favicon.png" => ("image/png", include_bytes!("../../static/favicon.png")),
         "geist.woff2" => ("font/woff2", include_bytes!("../../static/geist.woff2")),
         _ => return not_found("File"),
     };

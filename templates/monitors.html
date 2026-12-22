@@ -11,6 +11,10 @@
   <a href="/monitors/new" class="btn btn-primary">{% call ic::icon("plus") %}{% endcall %}New monitor</a>
 </header>
 
+{% if !mail_enabled %}
+<div class="notice glass">{% call ic::icon("bell") %}{% endcall %}<span><strong>Email alerts are off.</strong> This server has no SMTP settings yet, so down and recovery emails are not sent. Fill in the <code>SMTP_*</code> values in <code>.env</code> and restart HypeUp.</span></div>
+{% endif %}
+
 <div class="split">
   <section class="split-main">
     <form method="get" action="/" class="toolbar glass">

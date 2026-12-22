@@ -136,6 +136,8 @@ struct MonitorsPage {
     mtbf_24h: String,
     incidents_24h: i64,
     since_incident: String,
+    /// False when SMTP is not configured: the page shows a warning.
+    mail_enabled: bool,
 }
 
 #[derive(Deserialize)]
@@ -303,6 +305,7 @@ pub async fn monitor_list(
         mtbf_24h: stats::format_mtbf(total_monitored, total_down),
         incidents_24h: total_down.incidents,
         since_incident,
+        mail_enabled: state.config.smtp.is_some(),
     })
 }
 

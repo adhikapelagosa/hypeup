@@ -740,3 +740,51 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-siz
 .notify-status.pending { color: var(--paused); }
 .notify-status.failed { color: var(--down); }
 .notify-status.skipped { color: var(--ink-3); }
+
+/* ─────────────────────────── Password toggle ─────────────────────────── */
+
+.password-field { position: relative; display: block; }
+.password-field input { padding-right: 46px; }
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.pw-toggle:hover { color: var(--ink); background: var(--hover); }
+.pw-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pw-toggle .icon { width: 18px; height: 18px; }
+.pw-toggle .pw-hide, .pw-toggle.is-visible .pw-show { display: none; }
+.pw-toggle.is-visible .pw-hide { display: contents; }
+.pw-toggle .pw-show { display: contents; }
+
+/* ─────────────────────────── Credits & notices ─────────────────────────── */
+
+.credit, .app-footer { font-size: 12.5px; color: var(--ink-3); }
+.credit a, .app-footer a { color: var(--ink-2); font-weight: 500; text-decoration: none; }
+.credit a:hover, .app-footer a:hover { color: var(--accent-ink); text-decoration: underline; }
+.credit { margin: 22px 0 0; text-align: center; }
+.app-footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  border-color: rgba(240, 164, 58, .35);
+  background: rgba(240, 164, 58, .1);
+  color: var(--ink-2);
+}
+.notice .icon { color: var(--paused); margin-top: 2px; }
+.notice strong { color: var(--ink); font-weight: 600; }
