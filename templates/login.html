@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}auth{% endblock %}
+{% block body %}
+<main class="auth-wrap">
+  <div class="auth-brand">{% include "logo.html" %}</div>
+  <div class="auth-card glass">
+    <h1 class="page-title">Welcome back<span class="dot">.</span></h1>
+    <p class="muted">Monitor all your websites from one place.</p>
+    {% if !error.is_empty() %}<div class="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/login" class="form">
+      <label>Email
+        <input type="email" name="email" value="{{ email }}" required autofocus>
+      </label>
+      <label>Password
+        <input type="password" name="password" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+    {% if allow_registration %}
+    <p class="muted center">Don't have an account? <a href="/register">Sign up</a></p>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

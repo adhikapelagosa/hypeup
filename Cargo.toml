@@ -1,0 +1,23 @@
+[package]
+name = "hypeup"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+argon2 = "0.6.0"
+askama = "0.16.1"
+axum = "0.8.9"
+axum-extra = { version = "0.12.6", features = ["cookie"] }
+chrono = "0.4.46"
+cookie = "0.18"
+dotenvy = "0.15.7"
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "builder", "hostname", "pool", "tokio1-rustls", "webpki-roots", "aws-lc-rs"] }
+rand = "0.10.5"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2", "charset"] }
+serde = { version = "1.0.230", features = ["derive"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+tokio = { version = "1.55.0", features = ["full"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+url = "2.5.9"

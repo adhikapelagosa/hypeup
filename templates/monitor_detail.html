@@ -1,0 +1,157 @@
+{% extends "app.html" %}
+{% import "icons.html" as ic %}
+{% block title %}{{ name }}{% endblock %}
+{% block main_attrs %}data-refresh="30"{% endblock %}
+{% block content %}
+<a href="/" class="back-link">{% call ic::icon("back") %}{% endcall %}Monitors</a>
+<header class="page-head">
+  <div class="detail-head">
+    <span class="status-dot big-dot {{ state }}" aria-hidden="true"></span>
+    <div>
+      <h1 class="page-title">{{ name }}</h1>
+      <p class="muted">HTTP monitor for <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="url-link">{{ url }}{% call ic::icon("external") %}{% endcall %}</a></p>
+    </div>
+  </div>
+  <div class="actions">
+    {% if enabled %}
+    <form method="post" action="/monitors/{{ id }}/check" class="inline"><input type="hidden" name="next" value="{{ self_path }}"><button type="submit" class="btn btn-ghost">{% call ic::icon("zap") %}{% endcall %}Check now</button></form>
+    <form method="post" action="/monitors/{{ id }}/toggle" class="inline"><input type="hidden" name="next" value="{{ self_path }}"><button type="submit" class="btn btn-ghost">{% call ic::icon("pause") %}{% endcall %}Pause</button></form>
+    {% else %}
+    <form method="post" action="/monitors/{{ id }}/toggle" class="inline"><input type="hidden" name="next" value="{{ self_path }}"><button type="submit" class="btn btn-primary">{% call ic::icon("play") %}{% endcall %}Resume</button></form>
+    {% endif %}
+    <a href="/monitors/{{ id }}/edit" class="btn btn-ghost">{% call ic::icon("edit") %}{% endcall %}Edit</a>
+    <form method="post" action="/monitors/{{ id }}/delete" class="inline" onsubmit="return confirm('Delete this monitor and all its history?')"><button type="submit" class="btn btn-ghost btn-danger" aria-label="Delete">{% call ic::icon("trash") %}{% endcall %}</button></form>
+  </div>
+</header>
+
+{% if !last_error.is_empty() %}
+<div class="alert">{% call ic::icon("alert") %}{% endcall %}<span>{{ last_error }}</span></div>
+{% endif %}
+
+<div class="split">
+  <section class="split-main">
+    <div class="tiles">
+      <div class="card glass">
+        <h2 class="card-title">Current status</h2>
+        <div class="tile-value {{ state }}">{{ state_label }}</div>
+        <p class="muted small">{{ state_detail }}</p>
+      </div>
+      <div class="card glass">
+        <h2 class="card-title">Last check</h2>
+        <div class="tile-value">{{ last_check }}</div>
+        <p class="muted small">{{ last_check_detail }}</p>
+      </div>
+      <div class="card glass">
+        <h2 class="card-title">Last 24 hours <span class="title-value">{{ uptime_24h }}</span></h2>
+        <div class="bars bars-lg">{% for b in bars %}<i class="{{ b.class }}" title="{{ b.title }}"></i>{% endfor %}</div>
+        <p class="muted small">{{ detail_24h }}</p>
+      </div>
+    </div>
+
+    <div class="card glass periods">
+      {% for p in periods %}
+      <div class="period">
+        <h2 class="card-title">{{ p.label }}</h2>
+        <div class="period-value {{ p.tone }}">{{ p.uptime }}</div>
+        <p class="muted small">{{ p.detail }}</p>
+      </div>
+      {% endfor %}
+      <div class="period">
+        <h2 class="card-title">MTBF <span class="muted">· 30 days</span></h2>
+        <div class="period-value">{{ mtbf }}</div>
+        <p class="muted small">Mean time between failures</p>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="card-head">
+        <h2 class="card-title">Response time <span class="muted">· last 24 hours</span></h2>
+      </div>
+      {% if chart.empty %}
+      <div class="chart-empty muted">No response data yet.</div>
+      {% else %}
+      <div class="chart">
+        <div class="chart-y">{% for l in chart.y_labels %}<span style="top: {{ l.top }}">{{ l.text }}</span>{% endfor %}</div>
+        <div class="chart-plot">
+          {% for l in chart.y_labels %}<span class="gridline" style="top: {{ l.top }}"></span>{% endfor %}
+          <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity=".28"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="{{ chart.area }}" fill="url(#chartFill)"/>
+            <path d="{{ chart.line }}" class="chart-line"/>
+          </svg>
+        </div>
+      </div>
+      {% endif %}
+      <div class="chart-x">{% for x in chart.x_labels %}<span>{{ x }}</span>{% endfor %}</div>
+      <div class="chart-stats">
+        <div>{% call ic::icon("gauge") %}{% endcall %}<span class="muted">Average</span><strong>{{ chart.avg }}</strong></div>
+        <div>{% call ic::icon("arrow-down") %}{% endcall %}<span class="muted">Minimum</span><strong>{{ chart.min }}</strong></div>
+        <div>{% call ic::icon("arrow-up") %}{% endcall %}<span class="muted">Maximum</span><strong>{{ chart.max }}</strong></div>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="card-head">
+        <h2 class="card-title">Latest incidents</h2>
+        <a href="/incidents?monitor={{ id }}" class="link-more">View all →</a>
+      </div>
+      {% if incidents.is_empty() %}
+      <p class="muted empty-inline">{% call ic::icon("check") %}{% endcall %}No incidents so far. Nice.</p>
+      {% else %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Status</th><th>Root cause</th><th>Started</th><th>Duration</th></tr></thead>
+          <tbody>
+            {% for i in incidents %}
+            <tr>
+              <td>{% if i.ongoing %}<span class="badge down">Ongoing</span>{% else %}<span class="badge up">Resolved</span>{% endif %}</td>
+              <td><span class="cause" title="{{ i.reason }}"><span class="cause-tag">{{ i.tag }}</span>{{ i.label }}</span></td>
+              <td class="nowrap">{{ i.started }}</td>
+              <td class="nowrap">{{ i.duration }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="split-side">
+    <div class="card glass">
+      <h2 class="card-title">Details</h2>
+      <dl class="stat-list">
+        <div><dt>Type</dt><dd>HTTP(S)</dd></div>
+        <div><dt>Check interval</dt><dd>{{ interval }}</dd></div>
+        <div><dt>Timeout</dt><dd>{{ timeout }}</dd></div>
+        <div><dt>Created</dt><dd>{{ created }}</dd></div>
+      </dl>
+    </div>
+    <div class="card glass">
+      <h2 class="card-title">{% call ic::icon("bell") %}{% endcall %}Notifications</h2>
+      {% if mail_enabled %}
+      <p class="muted small">An email goes to <strong class="ink">{{ notify_email }}</strong> once when this website goes down, and once when it is back up.</p>
+      {% else %}
+      <p class="muted small">Email alerts are off: the server has no SMTP settings yet (<code>SMTP_HOST</code> in <code>.env</code>).</p>
+      {% endif %}
+      {% if !notifications.is_empty() %}
+      <ul class="notify-list">
+        {% for n in notifications %}
+        <li{% if !n.note.is_empty() %} title="{{ n.note }}"{% endif %}>
+          <span>{{ n.label }}</span>
+          <span class="notify-status {{ n.status }}">{{ n.status }}</span>
+          <span class="muted small">{{ n.when }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <p class="muted small">Telegram and webhooks: <span class="pill">Under preparation</span></p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

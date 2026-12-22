@@ -1,0 +1,101 @@
+{% extends "app.html" %}
+{% import "icons.html" as ic %}
+{% block title %}Monitors{% endblock %}
+{% block main_attrs %}data-refresh="30"{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Monitors<span class="dot">.</span></h1>
+    <p class="muted">{{ total }} website{% if total != 1 %}s{% endif %} watched around the clock.</p>
+  </div>
+  <a href="/monitors/new" class="btn btn-primary">{% call ic::icon("plus") %}{% endcall %}New monitor</a>
+</header>
+
+<div class="split">
+  <section class="split-main">
+    <form method="get" action="/" class="toolbar glass">
+      <label class="search">
+        {% call ic::icon("search") %}{% endcall %}
+        <input type="search" name="q" value="{{ q }}" placeholder="Search by name or URL" aria-label="Search monitors">
+      </label>
+      <select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+        {% for o in status_options %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+      <select name="sort" aria-label="Sort" onchange="this.form.submit()">
+        {% for o in sort_options %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+      </select>
+      {% if filtered %}<a href="/" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+    </form>
+
+    {% if total == 0 %}
+    <div class="empty-state glass">
+      <div class="empty-icon">{% call ic::icon("activity") %}{% endcall %}</div>
+      <h2>No monitors yet</h2>
+      <p class="muted">Add your first website and HypeUp will start checking it right away.</p>
+      <a href="/monitors/new" class="btn btn-primary">{% call ic::icon("plus") %}{% endcall %}Add a monitor</a>
+    </div>
+    {% else if monitors.is_empty() %}
+    <div class="empty-state glass">
+      <h2>Nothing matches</h2>
+      <p class="muted">No monitor matches the current search or filter.</p>
+      <a href="/" class="btn btn-ghost">Clear filters</a>
+    </div>
+    {% else %}
+    <div class="monitor-list glass">
+      {% for m in monitors %}
+      <div class="monitor-row">
+        <a href="/monitors/{{ m.id }}" class="monitor-main">
+          <span class="status-dot {{ m.state }}" aria-hidden="true"></span>
+          <span class="monitor-text">
+            <span class="monitor-name">{{ m.name }}</span>
+            <span class="monitor-meta"><span class="state-text {{ m.state }}">{{ m.since }}</span><span class="sep">·</span>{{ m.url }}</span>
+          </span>
+        </a>
+        <span class="monitor-interval" title="Check interval">{% call ic::icon("refresh") %}{% endcall %}{{ m.interval }}</span>
+        <a href="/monitors/{{ m.id }}" class="monitor-bars" aria-label="Last 24 hours">
+          <span class="bars">{% for b in m.bars %}<i class="{{ b.class }}" title="{{ b.title }}"></i>{% endfor %}</span>
+          <span class="monitor-uptime">{{ m.uptime_24h }}</span>
+        </a>
+        <details class="menu">
+          <summary class="icon-btn" aria-label="Actions for {{ m.name }}">{% call ic::icon("more") %}{% endcall %}</summary>
+          <div class="menu-panel glass">
+            {% if m.enabled %}
+            <form method="post" action="/monitors/{{ m.id }}/check"><input type="hidden" name="next" value="/"><button type="submit">{% call ic::icon("zap") %}{% endcall %}Check now</button></form>
+            <form method="post" action="/monitors/{{ m.id }}/toggle"><input type="hidden" name="next" value="/"><button type="submit">{% call ic::icon("pause") %}{% endcall %}Pause</button></form>
+            {% else %}
+            <form method="post" action="/monitors/{{ m.id }}/toggle"><input type="hidden" name="next" value="/"><button type="submit">{% call ic::icon("play") %}{% endcall %}Resume</button></form>
+            {% endif %}
+            <a href="/monitors/{{ m.id }}/edit">{% call ic::icon("edit") %}{% endcall %}Edit</a>
+            <form method="post" action="/monitors/{{ m.id }}/delete" onsubmit="return confirm('Delete this monitor and all its history?')"><button type="submit" class="danger">{% call ic::icon("trash") %}{% endcall %}Delete</button></form>
+          </div>
+        </details>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="split-side">
+    <div class="card glass">
+      <h2 class="card-title">Current status</h2>
+      <div class="status-grid">
+        <div><span class="big down">{{ count_down }}</span><span class="muted">Down</span></div>
+        <div><span class="big up">{{ count_up }}</span><span class="muted">Up</span></div>
+        <div><span class="big paused">{{ count_paused }}</span><span class="muted">Paused</span></div>
+      </div>
+      {% if count_pending > 0 %}<p class="muted small">{{ count_pending }} waiting for the first check.</p>{% endif %}
+    </div>
+
+    <div class="card glass">
+      <h2 class="card-title">Last 24 hours</h2>
+      <dl class="stat-list">
+        <div><dt>Overall uptime</dt><dd class="stat-big">{{ uptime_24h }}</dd></div>
+        <div><dt>Incidents</dt><dd>{{ incidents_24h }}</dd></div>
+        <div><dt>Without incident</dt><dd>{{ since_incident }}</dd></div>
+        <div><dt>MTBF</dt><dd>{{ mtbf_24h }}</dd></div>
+      </dl>
+      <a href="/incidents" class="link-more">View all incidents →</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

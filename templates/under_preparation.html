@@ -1,0 +1,17 @@
+{% extends "app.html" %}
+{% import "icons.html" as ic %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-title">{{ title }}<span class="dot">.</span></h1>
+  </div>
+</header>
+<div class="empty-state glass prep">
+  <div class="empty-icon">{% call ic::icon("sparkle") %}{% endcall %}</div>
+  <span class="pill">Under preparation</span>
+  <h2>We're building this</h2>
+  <p class="muted">{{ description }}</p>
+  <a href="/" class="btn btn-ghost">{% call ic::icon("back") %}{% endcall %}Back to monitors</a>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "app.html" %}
+{% import "icons.html" as ic %}
+{% block title %}Incidents{% endblock %}
+{% block main_attrs %}data-refresh="30"{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Incidents<span class="dot">.</span></h1>
+    <p class="muted">Every time one of your websites went down, and why.</p>
+  </div>
+</header>
+
+<div class="toolbar glass">
+  <nav class="tabs" aria-label="Incident status">
+    {% for t in tabs %}
+    <a href="{{ t.href }}" class="tab{% if t.active %} active{% endif %}">{{ t.label }}<span class="count">{{ t.count }}</span></a>
+    {% endfor %}
+  </nav>
+  <form method="get" action="/incidents" class="toolbar-form">
+    {% if status != "all" %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    {% if !monitor_id.is_empty() %}<input type="hidden" name="monitor" value="{{ monitor_id }}">{% endif %}
+    <label class="search">
+      {% call ic::icon("search") %}{% endcall %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Search monitors" aria-label="Search monitors">
+    </label>
+    <select name="sort" aria-label="Sort" onchange="this.form.submit()">
+      <option value="newest"{% if newest_first %} selected{% endif %}>Newest first</option>
+      <option value="oldest"{% if !newest_first %} selected{% endif %}>Oldest first</option>
+    </select>
+  </form>
+</div>
+
+{% if !monitor_id.is_empty() %}
+<div class="chips">
+  <a href="{{ clear_monitor_href }}" class="chip" title="Remove filter">Monitor: {% if monitor_name.is_empty() %}#{{ monitor_id }}{% else %}{{ monitor_name }}{% endif %}{% call ic::icon("x") %}{% endcall %}</a>
+</div>
+{% endif %}
+
+{% if incidents.is_empty() %}
+<div class="empty-state glass">
+  <div class="empty-icon">{% call ic::icon("check") %}{% endcall %}</div>
+  <h2>No incidents</h2>
+  <p class="muted">{% if q.is_empty() && status == "all" && monitor_id.is_empty() %}All quiet so far. Incidents appear here when a monitor goes down.{% else %}Nothing matches the current filters.{% endif %}</p>
+</div>
+{% else %}
+<div class="card glass flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Status</th><th>Monitor</th><th>Root cause</th><th>Started</th><th>Resolved</th><th>Duration</th></tr>
+      </thead>
+      <tbody>
+        {% for i in incidents %}
+        <tr>
+          <td>{% if i.ongoing %}<span class="badge down">Ongoing</span>{% else %}<span class="badge up">Resolved</span>{% endif %}</td>
+          <td><a href="/monitors/{{ i.monitor_id }}" class="strong-link">{{ i.monitor_name }}</a></td>
+          <td><span class="cause" title="{{ i.reason }}"><span class="cause-tag">{{ i.tag }}</span>{{ i.label }}</span></td>
+          <td class="nowrap">{{ i.started }}</td>
+          <td class="nowrap muted">{{ i.resolved }}</td>
+          <td class="nowrap">{{ i.duration }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if prev_href.is_empty() %}<span class="btn btn-ghost btn-sm disabled">← Previous</span>{% else %}<a href="{{ prev_href }}" class="btn btn-ghost btn-sm">← Previous</a>{% endif %}
+  <span class="muted small">Page {{ page }} of {{ pages }} · {{ total }} incidents</span>
+  {% if next_href.is_empty() %}<span class="btn btn-ghost btn-sm disabled">Next →</span>{% else %}<a href="{{ next_href }}" class="btn btn-ghost btn-sm">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

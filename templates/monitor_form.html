@@ -1,0 +1,42 @@
+{% extends "app.html" %}
+{% import "icons.html" as ic %}
+{% block title %}{% if edit_id.is_empty() %}New monitor{% else %}Edit monitor{% endif %}{% endblock %}
+{% block content %}
+{% if edit_id.is_empty() %}
+<a href="/" class="back-link">{% call ic::icon("back") %}{% endcall %}Monitors</a>
+{% else %}
+<a href="/monitors/{{ edit_id }}" class="back-link">{% call ic::icon("back") %}{% endcall %}Back to monitor</a>
+{% endif %}
+<header class="page-head">
+  <div>
+    <h1 class="page-title">{% if edit_id.is_empty() %}New monitor{% else %}Edit monitor{% endif %}<span class="dot">.</span></h1>
+    <p class="muted">HypeUp sends an HTTP request to the URL and treats any status below 400 as up.</p>
+  </div>
+</header>
+
+<div class="card glass form-card">
+  {% if !error.is_empty() %}<div class="alert">{% call ic::icon("alert") %}{% endcall %}<span>{{ error }}</span></div>{% endif %}
+  <form method="post" action="{% if edit_id.is_empty() %}/monitors{% else %}/monitors/{{ edit_id }}/edit{% endif %}" class="form">
+    <label>Friendly name
+      <input type="text" name="name" value="{{ name }}" maxlength="100" placeholder="My website" required autofocus>
+    </label>
+    <label>URL
+      <input type="text" name="url" value="{{ url }}" placeholder="https://example.com" required>
+    </label>
+    <div class="form-row">
+      <label>Check every
+        <select name="interval_secs">
+          {% for o in intervals %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Timeout (seconds)
+        <input type="number" name="timeout_secs" value="{{ timeout_secs }}" min="1" max="60" required>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{% if edit_id.is_empty() %}Create monitor{% else %}Save changes{% endif %}</button>
+      <a href="{% if edit_id.is_empty() %}/{% else %}/monitors/{{ edit_id }}{% endif %}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

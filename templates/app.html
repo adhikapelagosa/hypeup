@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "icons.html" as ic %}
+{% block body_class %}app{% endblock %}
+{% block body %}
+<div class="layout">
+  <aside class="sidebar glass">
+    <a href="/" class="sidebar-logo">{% include "logo.html" %}</a>
+
+    <nav class="side-nav">
+      <a href="/" class="nav-item{% if shell.nav == "monitoring" %} active{% endif %}">{% call ic::icon("activity") %}{% endcall %}<span>Monitoring</span></a>
+      <a href="/incidents" class="nav-item{% if shell.nav == "incidents" %} active{% endif %}">{% call ic::icon("shield") %}{% endcall %}<span>Incidents</span></a>
+
+      <div class="nav-label">Coming soon</div>
+      <a href="/status-pages" class="nav-item muted-item{% if shell.nav == "status-pages" %} active{% endif %}">{% call ic::icon("radio") %}{% endcall %}<span>Status pages</span></a>
+      <a href="/sla" class="nav-item muted-item{% if shell.nav == "sla" %} active{% endif %}">{% call ic::icon("file-check") %}{% endcall %}<span>SLA</span></a>
+      <a href="/maintenance" class="nav-item muted-item{% if shell.nav == "maintenance" %} active{% endif %}">{% call ic::icon("wrench") %}{% endcall %}<span>Maintenance</span></a>
+      <a href="/team" class="nav-item muted-item{% if shell.nav == "team" %} active{% endif %}">{% call ic::icon("users") %}{% endcall %}<span>Team members</span></a>
+      <a href="/integrations" class="nav-item muted-item{% if shell.nav == "integrations" %} active{% endif %}">{% call ic::icon("share") %}{% endcall %}<span>Integrations &amp; API</span></a>
+    </nav>
+
+    <div class="side-user">
+      <span class="avatar">{{ shell.initials }}</span>
+      <span class="side-user-name">{{ shell.user_name }}</span>
+      <form method="post" action="/logout" class="inline">
+        <button type="submit" class="icon-btn" title="Sign out" aria-label="Sign out">{% call ic::icon("logout") %}{% endcall %}</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="content" {% block main_attrs %}{% endblock %}>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script>
+  // Close any open "..." menu when clicking elsewhere.
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('details.menu[open]').forEach((d) => {
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
+
+  // Gentle auto-refresh: skipped while the user is typing or a menu is open.
+  (() => {
+    const main = document.querySelector('[data-refresh]');
+    if (!main) return;
+    setInterval(() => {
+      const el = document.activeElement;
+      if (document.hidden) return;
+      if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      if (document.querySelector('details.menu[open]')) return;
+      location.reload();
+    }, Number(main.dataset.refresh) * 1000);
+  })();
+</script>
+{% endblock %}
