@@ -93,6 +93,27 @@ The result is a single file, `target/release/hypeup.exe` (Windows). Templates, C
 migrations are built in, so no other folders need to be copied. For a Linux server, build on
 the server itself (or cross-compile) to get a Linux binary.
 
+## Deploying to a server
+
+The `deploy/` folder holds everything for an Ubuntu server with Apache:
+
+| File | Purpose |
+|---|---|
+| `deploy/deploy.sh` | Sends the committed code over SSH, builds it on the server, and restarts the service |
+| `deploy/hypeup.service` | systemd service (runs as the `hypeup` user, can only write to `data/`) |
+| `deploy/apache-vhost.conf` | Apache reverse proxy to `127.0.0.1:3100`; HTTPS is added with certbot |
+
+Server layout (`/var/www/hypeup.dharma.co.id`): `hypeup` (the binary), `.env` (server settings,
+not in git), `data/` (the database), `source/` (the last deployed code and its build cache).
+
+Deploy the latest commit:
+
+```bash
+DEPLOY_HOST=root@your-server ./deploy/deploy.sh
+```
+
+The first build on a small server takes several minutes; later builds reuse the cache.
+
 ## License
 
 HypeUp is released under the [MIT License](LICENSE).

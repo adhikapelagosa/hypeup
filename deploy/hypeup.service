@@ -1,0 +1,25 @@
+# systemd service for HypeUp.
+# Install: cp hypeup.service /etc/systemd/system/ && systemctl enable --now hypeup
+[Unit]
+Description=HypeUp uptime monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hypeup
+Group=hypeup
+WorkingDirectory=/var/www/hypeup.dharma.co.id
+ExecStart=/var/www/hypeup.dharma.co.id/hypeup
+Restart=on-failure
+RestartSec=5
+
+# Hardening: the service can only write to its data folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/www/hypeup.dharma.co.id/data
+
+[Install]
+WantedBy=multi-user.target
