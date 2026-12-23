@@ -49,6 +49,8 @@ async fn main() -> anyhow::Result<()> {
             tracing_subscriber::EnvFilter::try_from_default_env()
                 .unwrap_or_else(|_| "hypeup=info".into()),
         )
+        // Colours only in a terminal; plain text for journalctl and log files.
+        .with_ansi(std::io::IsTerminal::is_terminal(&std::io::stdout()))
         .init();
 
     let config = Config::from_env()?;
